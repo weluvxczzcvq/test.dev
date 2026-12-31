@@ -26,14 +26,19 @@ local installers = {
     Changelog = Changelog,
 }
 
-function Box.new(window, tab, column)
-    return setmetatable({ Window = window, Column = column == 2 and 2 or 1, _order = 0, Tab = tab }, Box)
-end
-
 function Box.installControls(helpers)
+    Box.Helpers = helpers
     for _, installer in installers do
         installer(Box, helpers)
     end
+end
+
+function Box.new(window, tab, column)
+    local self = setmetatable({ Window = window, Column = column == 2 and 2 or 1, _order = 0, Tab = tab }, Box)
+    for _, installer in installers do
+        installer(self, Box.Helpers)
+    end
+    return self
 end
 
 function Box.install(Client, TabModule)
