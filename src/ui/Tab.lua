@@ -1,14 +1,17 @@
-const TweenService = game:GetService("TweenService")
-const lstringsOk, loadstrings = pcall(function()
-    return loadstring(game:HttpGet("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/loadstrings"))()
+local function ls(url)
+    return loadstring(game:HttpGet(url))()
+end
+
+local styleOk, Style = pcall(function()
+    return ls("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/style")
 end)
 
-if not lstringsOk then
-    warn(`[Ophelia] Failed to get loadstrings: {loadstrings}`)
+if not styleOk then
+    warn(`[Ophelia] Style failed to load: {Style}`)
     return
 end
 
-const Style = loadstrings.Style
+const TweenService = game:GetService("TweenService")
 
 const Tab = {}
 Tab.__index = Tab
