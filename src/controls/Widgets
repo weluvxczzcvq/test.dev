@@ -1,0 +1,176 @@
+const TweenService = game:GetService("TweenService")
+
+return function(Box, helpers)
+    local new, corner, SMOOTH = helpers.newI, helpers.corner, helpers.SMOOTH
+
+    Box.Button = function(self, text, callback)
+        local button = self:_button(30, text)
+        button.Activated:Connect(function()
+            if callback then
+                task.spawn(callback)
+            end
+        end)
+        return button
+    end
+
+    Box.Label = function(self, text)
+        local row = self:_row(0, "Frame", { AutomaticSize = Enum.AutomaticSize.Y })
+        local object = self:_text(row, text, "Muted", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true })
+        return {
+            Set = function(_, value)
+                object.Text = value
+            end,
+        }
+    end
+
+    Box.Divider = function(self)
+        local line = self:_row(1, "Frame", { BackgroundTransparency = 0 })
+        self.Window:_paint(line, "BackgroundColor3", "Border")
+    end
+
+    Box.Toggle = function(self, text, default, callback)
+        local window = self.Window
+        local state = default == true
+        local row = self:_row(22, "TextButton", { Text = "" })
+        self:_text(row, text)
+        local track = new("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(34, 18) }, row)
+        corner(track, 9)
+        window:_paint(track, "BackgroundColor3", "Border")
+        local fill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = state and 0 or 1 }, track)
+        corner(fill, 9)
+        window:_paint(fill, "BackgroundColor3", "Accent")
+        local knob = new("Frame", { Position = UDim2.fromOffset(state and 18 or 2, 2), Size = UDim2.fromOffset(14, 14), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 2 }, track)
+        corner(knob, 7)
+
+        local control = {}
+        function control:Set(value)
+            state = value == true
+            TweenService:Create(fill, SMOOTH, { BackgroundTransparency = state and 0 or 1 }):Play()
+            TweenService:Create(knob, SMOOTH, { Position = UDim2.fromOffset(state and 18 or 2, 2) }):Play()
+            if callback then
+                task.spawn(callback, state)
+            end
+        end
+        function control:Get()
+            return state
+        end
+        row.Activated:Connect(function()
+            control:Set(not state)
+        end)
+        return control
+    end
+
+    Box.Dropdown = function(self, text, options, default, callback)
+        local window = self.Window
+        local selected = default or options[1]
+        self:_text(self:_row(16), text)
+        local main = self:_button(30, selected .. "  ▼")
+        local list = self:_row(0, "Frame", { AutomaticSize = Enum.AutomaticSize.Y, Visible = false })
+        new("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+
+        for i, option in options do
+            local item = new("TextButton", { Size = UDim2.new(1, 0, 0, 26), LayoutOrder = i, Font = Enum.Font.Gotham, TextSize = 13, Text = option }, list)
+            corner(item, 6)
+            window:_paint(item, "BackgroundColor3", "Panel")
+            window:_paint(item, "TextColor3", "Text")
+            item.Activated:Connect(function()
+                selected = option
+                main.Text = option .. "  ▼"
+                list.Visible = false
+                if callback then
+                    task.spawn(callback, option)
+                end
+            end)
+        end
+
+        main.Activated:Connect(function()
+            window._z += 1
+            self.Frame.ZIndex = window._z
+            list.Visible = not list.Visible
+        end)
+    end
+
+    Box.Slider = function(self, text, min, max, default, callback, step, suffix)
+        local window = self.Window
+        step = step or 1
+        suffix = suffix or ""
+        local function snap(number)
+            return math.clamp(min + math.floor((number - min) / step + 0.5) * step, min, max)
+        end
+        local function format(number)
+            return (string.format("%.2f", number):gsub("%.?0+$", "")) .. suffix
+        end
+        local value = snap(default or min)
+        local row = self:_row(42)
+        self:_text(row, text, "Text", { Size = UDim2.new(1, -56, 0, 20) })
+        local readout = self:_text(row, format(value), "Text", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(48, 20), BackgroundTransparency = 0, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center })
+        readout.BackgroundTransparency = 0
+        corner(readout, 5)
+        window:_paint(readout, "BackgroundColor3", "Panel")
+        window:_stroke(readout)
+        local bar = new("TextButton", { Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, Text = "" }, row)
+        local track = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -16, 0, 6) }, bar)
+        corner(track, 3)
+        window:_paint(track, "BackgroundColor3", "Border")
+        local alpha = max > min and (value - min) / (max - min) or 0
+        local fill = new("Frame", { Size = UDim2.fromScale(alpha, 1) }, track)
+        corner(fill, 3)
+        window:_paint(fill, "BackgroundColor3", "Accent")
+        local knob = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(alpha, 0.5), Size = UDim2.fromOffset(14, 14), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 2 }, track)
+        corner(knob, 8)
+        local ring = new("UIStroke", { Thickness = 2 }, knob)
+        window:_paint(ring, "Color", "Accent")
+
+        local hovering, holding = false, false
+        local function grow()
+            local size = (hovering or holding) and 18 or 14
+            TweenService:Create(knob, SMOOTH, { Size = UDim2.fromOffset(size, size) }):Play()
+        end
+
+        local control = {}
+        function control:Set(number)
+            local result = snap(number)
+            local position = max > min and (result - min) / (max - min) or 0
+            TweenService:Create(fill, TweenInfo.new(0.08), { Size = UDim2.fromScale(position, 1) }):Play()
+            TweenService:Create(knob, TweenInfo.new(0.08), { Position = UDim2.fromScale(position, 0.5) }):Play()
+            readout.Text = format(result)
+            if result ~= value then
+                value = result
+                if callback then
+                    task.spawn(callback, value)
+                end
+            end
+        end
+        function control:Get()
+            return value
+        end
+
+        local function update(position)
+            control:Set(min + (max - min) * math.clamp((position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1))
+        end
+
+        bar.MouseEnter:Connect(function()
+            hovering = true
+            grow()
+        end)
+        bar.MouseLeave:Connect(function()
+            hovering = false
+            grow()
+        end)
+
+        local page = self.Frame.Parent
+        window:_drag(bar, function(position)
+            holding = true
+            page.ScrollingEnabled = false
+            grow()
+            update(position)
+        end, function(_, position)
+            update(position)
+        end, function()
+            holding = false
+            page.ScrollingEnabled = true
+            grow()
+        end)
+        return control
+    end
+end
