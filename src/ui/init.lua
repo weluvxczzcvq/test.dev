@@ -7,12 +7,12 @@ if not lsOk then
     return
 end
 
-const Style = loadstrings.Load(loadstrings.Url.Style)
-const Themes = loadstrings.Load(loadstrings.Url.Themes)
-const Drag = loadstrings.Load(loadstrings.Url.Drag)
-const Tab = loadstrings.Load(loadstrings.Url.Tab)
-const Box = loadstrings.Load(loadstrings.Url.Box)
-const Config = loadstrings.Load(loadstrings.Url.Config)
+const Style = loadstrings.Load(loadstrings.urls.Style)
+const Themes = loadstrings.Load(loadstrings.urls.Themes)
+const Drag = loadstrings.Load(loadstrings.urls.Drag)
+const Tab = loadstrings.Load(loadstrings.urls.Tab)
+const Box = loadstrings.Load(loadstrings.urls.Box)
+const Config = loadstrings.Load(loadstrings.urls.Config)
 
 const Players = game:GetService("Players")
 const TweenService = game:GetService("TweenService")
