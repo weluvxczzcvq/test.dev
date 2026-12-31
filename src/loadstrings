@@ -1,7 +1,7 @@
 local base = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/"
 
 return {
-    URLS = {
+    urls = {
         Style      = base .. "ui/style",
         Themes     = base .. "ui/Themes.lua",
         Tab        = base .. "ui/Tab.lua",
@@ -15,7 +15,7 @@ return {
         Config     = base .. "core/Config",
     },
 
-    ls = function(url)
+    load = function(url)
         return loadstring(game:HttpGet(url))()
     end
 }
