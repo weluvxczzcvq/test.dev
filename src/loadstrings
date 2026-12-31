@@ -1,0 +1,97 @@
+local URLS = {
+    Style      = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/style",
+    Themes     = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Themes.lua",
+    Tab        = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Tab.lua",
+    Drag       = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Drag.lua",
+    Changelog  = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/controls/Changelog.lua",
+    GameInfo   = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/controls/GameInfo.lua",
+    PlayerInfo = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/controls/PlayerInfo.lua",
+    Widgets    = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/controls/Widgets",
+}
+
+local function ls(url)
+    return loadstring(game:HttpGet(url))()
+end
+
+local styleOk, style = pcall(function()
+    return ls(URLS.Style)
+end)
+
+if not styleOk then
+    warn(`[Ophelia] Style failed to load: {style}`)
+    return
+end
+
+local themesOk, themes = pcall(function()
+    return ls(URLS.Themes)
+end)
+
+if not themesOk then
+    warn(`[Ophelia] Themes failed to load: {themes}`)
+    return
+end
+
+local tabOk, tab = pcall(function()
+    return ls(URLS.Tab)
+end)
+
+if not tabOk then
+    warn(`[Ophelia] Tab failed to load: {tab}`)
+    return
+end
+
+local dragOk, drag = pcall(function()
+    return ls(URLS.Drag)
+end)
+
+if not dragOk then
+    warn(`[Ophelia] Drag failed to load: {drag}`)
+    return
+end
+
+local changelogOk, changelog = pcall(function()
+    return ls(URLS.Changelog)
+end)
+
+if not changelogOk then
+    warn(`[Ophelia] Changelog failed to load: {changelog}`)
+    return
+end
+
+local gameInfoOk, gameInfo = pcall(function()
+    return ls(URLS.GameInfo)
+end)
+
+if not gameInfoOk then
+    warn(`[Ophelia] GameInfo failed to load: {gameInfo}`)
+    return
+end
+
+local playerInfoOk, playerInfo = pcall(function()
+    return ls(URLS.PlayerInfo)
+end)
+
+if not playerInfoOk then
+    warn(`[Ophelia] PlayerInfo failed to load: {playerInfo}`)
+    return
+end
+
+local widgetsOk, widgets = pcall(function()
+    return ls(URLS.Widgets)
+end)
+
+if not widgetsOk then
+    warn(`[Ophelia] Widgets failed to load: {widgets}`)
+    return
+end
+
+return {
+    Style = style,
+    Themes = themes,
+    Tab = tab,
+    Drag = drag,
+    Changelog = changelog,
+    GameInfo = gameInfo,
+    PlayerInfo = playerInfo,
+    Widgets = widgets
+}
