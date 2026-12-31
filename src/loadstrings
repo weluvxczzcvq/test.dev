@@ -3,14 +3,17 @@ local URLS = {
     Themes     = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Themes.lua",
     Tab        = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Tab.lua",
     Drag       = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Drag.lua",
+    Box        = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Box.lua",
+    Init       = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/init.lua",
     Changelog  = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/controls/Changelog.lua",
     GameInfo   = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/controls/GameInfo.lua",
     PlayerInfo = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/controls/PlayerInfo.lua",
     Widgets    = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/controls/Widgets",
+    Config     = "https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/core/Config",
 }
 
 local function ls(url)
-    return loadstring(game:HttpGet(url))()
+    return loadstring(game:HttpGet(url))
 end
 
 local styleOk, style = pcall(function()
@@ -46,6 +49,24 @@ end)
 
 if not dragOk then
     warn(`[Ophelia] Drag failed to load: {drag}`)
+    return
+end
+
+local boxOk, box = pcall(function()
+    return ls(URLS.Box)
+end)
+
+if not boxOk then
+    warn(`[Ophelia] Box failed to load: {box}`)
+    return
+end
+
+local initOk, init = pcall(function()
+    return ls(URLS.Init)
+end)
+
+if not initOk then
+    warn(`[Ophelia] Init failed to load: {init}`)
     return
 end
 
@@ -85,13 +106,25 @@ if not widgetsOk then
     return
 end
 
+local configOk, config = pcall(function()
+    return ls(URLS.Config)
+end)
+
+if not configOk then
+    warn(`[Ophelia] Config failed to load: {config}`)
+    return
+end
+
 return {
     Style = style,
     Themes = themes,
     Tab = tab,
     Drag = drag,
+    Box = box,
+    Init = init,
     Changelog = changelog,
     GameInfo = gameInfo,
     PlayerInfo = playerInfo,
-    Widgets = widgets
+    Widgets = widgets,
+    Config = config,
 }
