@@ -7,7 +7,7 @@ if not lsOk then
     return
 end
 
-const Style = loadstrings.Load(loadstrings.urls.Style)
+const Style = loadstrings.load(loadstrings.urls.Style)
 
 const TweenService = game:GetService("TweenService")
 
