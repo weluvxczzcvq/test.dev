@@ -13,7 +13,7 @@ local URLS = {
 }
 
 local function ls(url)
-    return loadstring(game:HttpGet(url))
+    return loadstring(game:HttpGet(url))()
 end
 
 local styleOk, style = pcall(function()
