@@ -1,25 +1,29 @@
-local function ls(url)
-    return loadstring(game:HttpGet(url))()
-end
 
-local styleOk, Style = pcall(function()
-    return ls("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/style")
+const lsOk, loadstrings = pcall(function()
+    return loadstring(game:HttpGet("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/loadstrings"))
 end)
 
-if not styleOk then
-    warn(`[Ophelia] Style failed to load: {Style}`)
+if not lsOk then
+    warn(`[loadstrings] Failed to get loadstrings: {loadstrings}`)
     return
 end
+
+const Style = loadstrings.load(loadstrings.url.Style)
+
+const Widgets = loadstrings.Load(loadstrings.Url.Widgets)
+const PlayerInfo = loadstrings.Load(loadstrings.Url.PlayerInfo)
+const GameInfo = loadstrings.Load(loadstrings.Url.GameInfo)
+const Changelog = loadstrings.Load(loadstrings.Url.Changelog)
 
 const Box = {}
 Box.__index = Box
 Box.SMOOTH = TweenInfo.new(0.25, Enum.EasingStyle.Quint)
 
 local installers = {
-    Widgets = require(script.Widgets),
-    PlayerInfo = require(script.PlayerInfo),
-    GameInfo = require(script.GameInfo),
-    Changelog = require(script.Changelog),
+    Widgets = Widgets,
+    PlayerInfo = PlayerInfo,
+    GameInfo = GameInfo,
+    Changelog = Changelog,
 }
 
 function Box.new(window, tab, column)
