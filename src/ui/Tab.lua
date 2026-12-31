@@ -1,5 +1,5 @@
 const lsOk, loadstrings = pcall(function()
-    return loadstring(game:HttpGet("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/loadstrings"))
+    return loadstring(game:HttpGet("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/loadstrings"))()
 end)
 
 if not lsOk then
