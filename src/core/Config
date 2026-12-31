@@ -1,0 +1,177 @@
+const Config = {}
+Config.DefaultConfig = {
+    Theme = "Rose",
+    TabsMinimized = false,
+    Sliders = {},
+    Toggles = {},
+    Dropdowns = {},
+}
+Config.Config = {}
+
+local listeners = {}
+
+local function deepCopy(original)
+    if type(original) ~= "table" then return original end
+    local copy = {}
+    for k, v in original do
+        copy[k] = deepCopy(v)
+    end
+    return copy
+end
+
+local function getNested(tbl, path)
+    local current = tbl
+    for _, key in path do
+        if type(current) ~= "table" then return nil end
+        current = current[key]
+        if current == nil then return nil end
+    end
+    return current
+end
+
+local function setNested(tbl, path, value)
+    local current = tbl
+    for i = 1, #path - 1 do
+        local key = path[i]
+        if type(current[key]) ~= "table" then
+            current[key] = {}
+        end
+        current = current[key]
+    end
+    current[path[#path]] = value
+end
+
+function Config.Init()
+    Config.Config = deepCopy(Config.DefaultConfig)
+    for key, value in Config.Config do
+        listeners[key] = listeners[key] or {}
+    end
+end
+
+function Config.Get(key : string, default : any?)
+    local value = Config.Config[key]
+    if value == nil then
+        if default ~= nil then return default end
+        return Config.DefaultConfig[key]
+    end
+    return value
+end
+
+function Config.Set(key : string, value : any)
+    local previous = Config.Config[key]
+    Config.Config[key] = value
+    if listeners[key] then
+        for _, callback in listeners[key] do
+            pcall(callback, value, previous)
+        end
+    end
+end
+
+function Config.Toggle(key : string)
+    local current = Config.Get(key)
+    if type(current) ~= "boolean" then
+        error(`Config.Toggle: '{key}' is not a boolean`)
+    end
+    Config.Set(key, not current)
+    return not current
+end
+
+function Config.Reset(key : string?)
+    if key then
+        Config.Config[key] = deepCopy(Config.DefaultConfig[key])
+    else
+        Config.Config = deepCopy(Config.DefaultConfig)
+    end
+end
+
+function Config.OnChanged(key : string, callback : (any, any) -> ())
+    listeners[key] = listeners[key] or {}
+    table.insert(listeners[key], callback)
+
+    local connection = {}
+    function connection.Disconnect()
+        local list = listeners[key]
+        if not list then return end
+        local index = table.find(list, callback)
+        if index then
+            table.remove(list, index)
+        end
+    end
+
+    return connection
+end
+
+function Config.GetNested(path : {string}, default : any?)
+    local value = getNested(Config.Config, path)
+    if value == nil then
+        if default ~= nil then return default end
+        return getNested(Config.DefaultConfig, path)
+    end
+    return value
+end
+
+function Config.SetNested(path : {string}, value : any)
+    setNested(Config.Config, path, value)
+    local key = path[#path]
+    if listeners[key] then
+        for _, callback in listeners[key] do
+            pcall(callback, value)
+        end
+    end
+end
+
+function Config.Keys() : {string}
+    local keys = {}
+    for key in Config.Config do
+        table.insert(keys, key)
+    end
+    return keys
+end
+
+function Config.Has(key : string) : boolean
+    return Config.Config[key] ~= nil
+end
+
+function Config.Save(path : string?)
+    local success, encoded = pcall(function()
+        return game:GetService("HttpService"):JSONEncode(Config.Config)
+    end)
+    if not success then return false, encoded end
+
+    local target = path or "config.json"
+    local ok, err = pcall(function()
+        writefile(target, encoded)
+    end)
+    return ok, err
+end
+
+function Config.Load(path : string?)
+    local target = path or "config.json"
+    local exists, ok = pcall(function()
+        return isfile(target) and readfile(target)
+    end)
+    if not exists or not ok then return false, "file not found" end
+
+    local success, decoded = pcall(function()
+        return game:GetService("HttpService"):JSONDecode(ok)
+    end)
+    if not success then return false, decoded end
+
+    for key, value in decoded do
+        if Config.DefaultConfig[key] ~= nil then
+            Config.Set(key, value)
+        end
+    end
+    return true
+end
+
+function Config.Delete(path : string?)
+    local target = path or "config.json"
+    local ok, err = pcall(function()
+        delfile(target)
+    end)
+    return ok, err
+end
+
+Config.Init()
+return Config
