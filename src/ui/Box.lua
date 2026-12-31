@@ -8,12 +8,12 @@ if not lsOk then
     return
 end
 
-const Style = loadstrings.Load(loadstrings.urls.Style)
+const Style = loadstrings.load(loadstrings.urls.Style)
 
-const Widgets = loadstrings.Load(loadstrings.urls.Widgets)
-const PlayerInfo = loadstrings.Load(loadstrings.urls.PlayerInfo)
-const GameInfo = loadstrings.Load(loadstrings.urls.GameInfo)
-const Changelog = loadstrings.Load(loadstrings.urls.Changelog)
+const Widgets = loadstrings.load(loadstrings.urls.Widgets)
+const PlayerInfo = loadstrings.load(loadstrings.urls.PlayerInfo)
+const GameInfo = loadstrings.load(loadstrings.urls.GameInfo)
+const Changelog = loadstrings.load(loadstrings.urls.Changelog)
 
 const Box = {}
 Box.__index = Box
