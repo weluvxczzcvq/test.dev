@@ -6,6 +6,7 @@ return {
         Themes     = base .. "ui/Themes.lua",
         Tab        = base .. "ui/Tab.lua",
         Drag       = base .. "ui/Drag.lua",
+        Box        = base .. "ui/Box.lua",
         Changelog  = base .. "controls/Changelog.lua",
         GameInfo   = base .. "controls/GameInfo.lua",
         PlayerInfo = base .. "controls/PlayerInfo.lua",
