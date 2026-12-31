@@ -28,20 +28,17 @@ local installers = {
 
 function Box.installControls(helpers)
     Box.Helpers = helpers
-    for _, installer in installers do
-        installer(Box, helpers)
-    end
 end
 
 function Box.new(window, tab, column)
-    local self = setmetatable({ Window = window, Column = column == 2 and 2 or 1, _order = 0, Tab = tab }, Box)
-    for _, installer in installers do
-        installer(self, Box.Helpers)
-    end
+    local self = setmetatable({ ..., _order = 0, ... }, Box)
+    print("Box.new ->", self, "order:", self._order)
+    for _, installer in installers do installer(self, Box.Helpers) end
     return self
 end
 
 function Box.install(Client, TabModule)
+     print("_row self:", self, "order:", self._order)
     local function new(...) return Style.new(...) end
     local function corner(o, r) return Style.corner(o, r) end
     local function label(...) return Style.label(...) end
