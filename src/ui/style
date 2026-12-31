@@ -1,0 +1,47 @@
+const Style = {}
+
+function Style.new(class, props, parent)
+    local object = Instance.new(class)
+    if object:IsA("GuiObject") then object.BorderSizePixel = 0 end
+    for key, value in props do object[key] = value end
+    object.Parent = parent
+    return object
+end
+
+function Style.corner(object, radius)
+    Style.new("UICorner", { CornerRadius = UDim.new(0, radius) }, object)
+end
+
+function Style.label(props, parent)
+    props.BackgroundTransparency = 1
+    props.Font = props.Font or Enum.Font.GothamMedium
+    props.TextSize = props.TextSize or 14
+    return Style.new("TextLabel", props, parent)
+end
+
+function Style.install(Client)
+    function Client:_paint(object, property, key)
+        object[property] = self._state[key]
+        table.insert(self._painted, { object, property, key })
+    end
+
+    function Client:_apply(state)
+        self._state = state
+        self._gradient.Color = ColorSequence.new(state.C1, state.C2)
+        self._gradient.Rotation = state.Rotation
+        for i, frame in self._glows do
+            frame.BackgroundColor3 = state.Glows[i].Colour
+            frame.BackgroundTransparency = state.Glows[i].Transparency
+        end
+        for _, item in self._painted do
+            item[1][item[2]] = state[item[3]]
+        end
+    end
+
+    function Client:_stroke(object)
+        local stroke = Style.new("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Thickness = 1 }, object)
+        self:_paint(stroke, "Color", "Border")
+    end
+end
+
+return Style
