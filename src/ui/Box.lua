@@ -14,10 +14,10 @@ Box.__index = Box
 Box.SMOOTH = TweenInfo.new(0.25, Enum.EasingStyle.Quint)
 
 local installers = {
-    Widgets = require(script.Widgets),
-    PlayerInfo = require(script.PlayerInfo),
-    GameInfo = require(script.GameInfo),
-    Changelog = require(script.Changelog),
+    Widgets = loadstrings.Widgets,
+    PlayerInfo = loadstrings.PlayerInfo,
+    GameInfo = loadstrings.GameInfo,
+    Changelog = loadstrings.Changelog,
 }
 
 function Box.new(window, tab, column)
