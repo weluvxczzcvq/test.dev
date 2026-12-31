@@ -14,7 +14,7 @@ return {
         Config     = base .. "core/Config",
     },
 
-    Load = function(url)
+    load = function(url)
         return loadstring(game:HttpGet(url))()
     end
 }
