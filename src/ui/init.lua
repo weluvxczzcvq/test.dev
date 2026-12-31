@@ -1,22 +1,66 @@
+local function ls(url)
+    return loadstring(game:HttpGet(url))()
+end
+
+local styleOk, Style = pcall(function()
+    return ls("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/style")
+end)
+
+if not styleOk then
+    warn(`[Ophelia] Style failed to load: {Style}`)
+    return
+end
+
+local themesOk, Themes = pcall(function()
+    return ls("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Themes.lua")
+end)
+
+if not themesOk then
+    warn(`[Ophelia] Themes failed to load: {Themes}`)
+    return
+end
+
+local tabOk, Tab = pcall(function()
+    return ls("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Tab.lua")
+end)
+
+if not tabOk then
+    warn(`[Ophelia] Tab failed to load: {Tab}`)
+    return
+end
+
+local dragOk, Drag = pcall(function()
+    return ls("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Drag.lua")
+end)
+
+if not dragOk then
+    warn(`[Ophelia] Drag failed to load: {Drag}`)
+    return
+end
+
+local boxOk, Box = pcall(function()
+    return ls("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/ui/Box.lua")
+end)
+
+if not boxOk then
+    warn(`[Ophelia] Box failed to load: {Box}`)
+    return
+end
+
+
+local configOk, Config = pcall(function()
+    return ls("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/core/Config")
+end)
+
+if not configOk then
+    warn(`[Ophelia] Config failed to load: {Config}`)
+    return
+end
+
 const Players = game:GetService("Players")
 const TweenService = game:GetService("TweenService")
 const UserInputService = game:GetService("UserInputService")
 
-const lstringsOk, loadstrings = pcall(function()
-    return loadstring(game:HttpGet("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/loadstrings"))()
-end)
-
-if not lstringsOk then
-    warn(`[Ophelia] Failed to get loadstrings: {loadstrings}`)
-    return
-end
-
-const Style = loadstrings.Style
-const Themes = loadstrings.Themes
-const Drag = loadstrings.Drag
-const Tab = loadstrings.Tab
-const Box = loadstrings.Box
-const Config = loadstrings.Config
 
 local Client = {}
 Client.__index = Client
