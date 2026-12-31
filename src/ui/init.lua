@@ -3,7 +3,7 @@ const TweenService = game:GetService("TweenService")
 const UserInputService = game:GetService("UserInputService")
 
 const lstringsOk, loadstrings = pcall(function()
-    return loadstring(game:HttpGet("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/loadstrings"))
+    return loadstring(game:HttpGet("https://raw.githubusercontent.com/weluvxczzcvq/test.dev/refs/heads/main/src/loadstrings"))()
 end)
 
 if not lstringsOk then
